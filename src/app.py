@@ -34,4 +34,7 @@ app = Flask(__name__)
 
 @app.route("/city_search")
 def index():
-    return search(request.args["city"])
+    try:
+        return search(request.args["city"])
+    except Exception as e:
+        return jsonify({"error": e})
