@@ -6,7 +6,7 @@ from chess_results import ChessResults
 app = Flask(__name__)
 
 
-def search(city: str, ends_from: str = "2026-01-01", limit: int = 50) -> str:
+def search(city: str, ends_from, limit: int = 50) -> str:
     client = ChessResults(cache=True)
 
     results = client.search(
