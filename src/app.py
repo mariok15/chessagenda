@@ -88,27 +88,43 @@ def index():
         }), 500
 
 
+
 @app.route("/debug")
 def debug():
 
     client = ChessResults(cache=True)
 
-    try:
-        signature = str(inspect.signature(client.search))
-    except Exception as e:
-        signature = str(e)
+    tests = {}
 
-    try:
-        results = client.search("Athens")
-        sample = str(list(results)[:5])
+    for city in ["Athens", "Thessaloniki", "Athina", "Saloniki"]:
 
-    except Exception as e:
-        sample = f"{type(e).__name__}: {e}"
+        tests[city] = {}
 
-    return jsonify({
-        "package_location": chess_results.__file__,
-        "search_signature": signature,
-        "search_test": sample
-    })
+        for use_date in [False, True]:
 
+            try:
+                params = {
+                    "location": city,
+                    "limit": 10
+                }
 
+                if use_date:
+                    params["ends_from"] = date.today().isoformat()
+
+                results = client.search(**params)
+
+                tests[city]["with_date" if use_date else "without_date"] = [
+                    {
+                        "id": t.id,
+                        "name": t.name,
+                        "location": t.location,
+                        "start": str(t.start_date),
+                        "end": str(t.end_date)
+                    }
+                    for t in results
+                ]
+
+            except Exception as e:
+                tests[city]["error"] = str(e)
+
+    return jsonify(tests)
