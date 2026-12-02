@@ -1,13 +1,15 @@
+
 from flask import Flask, request, jsonify
 from datetime import date
 from chess_results import ChessResults
+import inspect
+import chess_results
 
 app = Flask(__name__)
 
 
 def search(city: str, ends_from: str = None, limit: int = 50):
 
-    # Automatically use today's date
     if ends_from is None:
         ends_from = date.today().isoformat()
 
@@ -16,7 +18,7 @@ def search(city: str, ends_from: str = None, limit: int = 50):
     results = client.search(
         location=city,
         ends_from=ends_from,
-        limit=limit,
+        limit=limit
     )
 
     tournaments_json = {}
@@ -39,7 +41,7 @@ def search(city: str, ends_from: str = None, limit: int = 50):
             "city": event_city,
             "date_starts": str(t.start_date) if t.start_date else None,
             "date_ends": str(t.end_date) if t.end_date else None,
-            "id": t.id,
+            "id": t.id
         }
 
     return tournaments_json
@@ -49,10 +51,11 @@ def search(city: str, ends_from: str = None, limit: int = 50):
 def home():
     return """
     <h2>Chess Tournament Search API</h2>
-    <p>Example:</p>
-    <a href="/city_search?city=Thessaloniki">
-        Search Thessaloniki tournaments
-    </a>
+    <p>
+        <a href="/city_search?city=Athens">Athens</a><br>
+        <a href="/city_search?city=Thessaloniki">Thessaloniki</a><br>
+        <a href="/debug">Debug</a>
+    </p>
     """
 
 
@@ -63,8 +66,7 @@ def index():
 
     if not city:
         return jsonify({
-            "error": "Missing city parameter",
-            "example": "/city_search?city=Thessaloniki"
+            "error": "Missing city parameter"
         }), 400
 
     try:
@@ -78,13 +80,16 @@ def index():
         })
 
     except Exception as e:
-
         app.logger.exception("Tournament search failed")
+
+        return jsonify({
+            "error": str(e),
+            "type": type(e).__name__
+        }), 500
+
 
 @app.route("/debug")
 def debug():
-    import inspect
-    import chess_results
 
     client = ChessResults(cache=True)
 
@@ -96,6 +101,7 @@ def debug():
     try:
         results = client.search("Athens")
         sample = str(list(results)[:5])
+
     except Exception as e:
         sample = f"{type(e).__name__}: {e}"
 
@@ -106,7 +112,3 @@ def debug():
     })
 
 
-        return jsonify({
-            "error": str(e),
-            "type": type(e).__name__
-        }), 500
