@@ -6,12 +6,11 @@ from chess_results import ChessResults
 app = Flask(__name__)
 
 
-def search(city: str, ends_from, limit: int = 50) -> str:
+def search(city: str, limit: int = 50) -> str:
     client = ChessResults(cache=True)
 
     results = client.search(
         location=city,
-        ends_from=ends_from,
         limit=limit,
     )
 
