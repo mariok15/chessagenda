@@ -81,6 +81,31 @@ def index():
 
         app.logger.exception("Tournament search failed")
 
+@app.route("/debug")
+def debug():
+    import inspect
+    import chess_results
+
+    client = ChessResults(cache=True)
+
+    try:
+        signature = str(inspect.signature(client.search))
+    except Exception as e:
+        signature = str(e)
+
+    try:
+        results = client.search("Athens")
+        sample = str(list(results)[:5])
+    except Exception as e:
+        sample = f"{type(e).__name__}: {e}"
+
+    return jsonify({
+        "package_location": chess_results.__file__,
+        "search_signature": signature,
+        "search_test": sample
+    })
+
+
         return jsonify({
             "error": str(e),
             "type": type(e).__name__
