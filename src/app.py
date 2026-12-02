@@ -1,16 +1,21 @@
-
 from flask import Flask, request, jsonify
-import json
+from datetime import date
 from chess_results import ChessResults
 
 app = Flask(__name__)
 
 
-def search(city: str, limit: int = 50) -> str:
+def search(city: str, ends_from: str = None, limit: int = 50):
+
+    # Automatically use today's date
+    if ends_from is None:
+        ends_from = date.today().isoformat()
+
     client = ChessResults(cache=True)
 
     results = client.search(
         location=city,
+        ends_from=ends_from,
         limit=limit,
     )
 
@@ -19,11 +24,13 @@ def search(city: str, limit: int = 50) -> str:
     for t in results:
         try:
             event = client.tournament(t.id)
+
             event_city = (
                 getattr(event, "location", None)
                 or getattr(event, "city", None)
                 or city
             )
+
         except Exception:
             event_city = city
 
@@ -42,12 +49,16 @@ def search(city: str, limit: int = 50) -> str:
 def home():
     return """
     <h2>Chess Tournament Search API</h2>
-    <p>Use: /city_search?city=Thessaloniki</p>
+    <p>Example:</p>
+    <a href="/city_search?city=Thessaloniki">
+        Search Thessaloniki tournaments
+    </a>
     """
 
 
 @app.route("/city_search")
 def index():
+
     city = request.args.get("city")
 
     if not city:
@@ -58,9 +69,16 @@ def index():
 
     try:
         results = search(city)
-        return jsonify(results)
+
+        return jsonify({
+            "city": city,
+            "ends_from": date.today().isoformat(),
+            "total": len(results),
+            "tournaments": results
+        })
 
     except Exception as e:
+
         app.logger.exception("Tournament search failed")
 
         return jsonify({
