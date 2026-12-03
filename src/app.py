@@ -59,6 +59,7 @@ def home():
 
     return """
     <h2>Chess Tournament Search API</h2>
+    <title>Chess Tournament Search API</title>
 
     <h3>Search cities</h3>
 
